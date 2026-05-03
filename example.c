@@ -123,6 +123,8 @@ int main(int argc, char **argv) {
             linenoiseMaskModeEnable();
         } else if (!strncmp(line, "/unmask", 7)) {
             linenoiseMaskModeDisable();
+        } else if (!strcmp(line, "/clear")) {
+            linenoiseClearScreen();
         } else if (line[0] == '/') {
             printf("Unreconized command: %s\n", line);
         }
