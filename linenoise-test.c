@@ -1240,6 +1240,30 @@ static void test_multiline_history(void) {
     test_end();
 }
 
+static void test_history_prefix_search(void) {
+    if (test_start("History Prefix Search", "./linenoise-example --prefix-search") == -1) return;
+
+    send_keys("lnprefix one" KEY_ENTER);
+    send_keys("plain history entry" KEY_ENTER);
+    send_keys("lnprefix two" KEY_ENTER);
+    send_keys("another plain entry" KEY_ENTER);
+
+    send_keys("lnprefix");
+    send_keys(KEY_UP);
+    assert_row_contains(emu_cursor_row, "hello> lnprefix two");
+
+    send_keys(KEY_UP);
+    assert_row_contains(emu_cursor_row, "hello> lnprefix one");
+
+    send_keys(KEY_DOWN);
+    assert_row_contains(emu_cursor_row, "hello> lnprefix two");
+
+    send_keys(KEY_DOWN);
+    assert_row_contains(emu_cursor_row, "hello> lnprefix");
+
+    test_end();
+}
+
 static void test_tab_no_completions(void) {
     if (test_start("TAB With No Completions", "./linenoise-example") == -1) return;
 
@@ -1457,6 +1481,7 @@ int main(int argc, char **argv) {
     test_emulator_grapheme_storage();
     test_ctrl_w_delete_word();
     test_ctrl_u_delete_line();
+    test_history_prefix_search();
     test_tab_no_completions();
     test_ansi_prompt_width();
     test_bracketed_paste_inline();

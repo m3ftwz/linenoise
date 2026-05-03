@@ -121,6 +121,7 @@ The followings are the history API calls:
 
     int linenoiseHistoryAdd(const char *line);
     int linenoiseHistorySetMaxLen(int len);
+    void linenoiseHistorySetPrefixSearch(int enable);
     int linenoiseHistorySave(const char *filename);
     int linenoiseHistoryLoad(const char *filename);
 
@@ -142,6 +143,12 @@ newlines, they are stored as CR characters and converted back when the history
 is loaded again. When multi line or very long entries are recalled with the
 up arrow, linenoise folds them again on screen, while keeping the real entry
 available for editing.
+
+Prefix search can be enabled with `linenoiseHistorySetPrefixSearch(1)`. When
+enabled, pressing up with a non-empty line recalls only history entries that
+start with that line. Pressing down walks back through the same matches and
+eventually restores the original line. Empty lines keep the normal history
+navigation behavior.
 
 ## Mask mode
 
@@ -379,6 +386,7 @@ The test suite verifies:
 * Horizontal scrolling for long lines
 * Multiline mode editing and navigation
 * History navigation in multiline mode
+* Prefix history search
 * Word and line deletion (Ctrl-W, Ctrl-U)
 * Bracketed paste folding and large paste handling
 

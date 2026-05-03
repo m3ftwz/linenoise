@@ -38,13 +38,15 @@ int main(int argc, char **argv) {
             exit(0);
         } else if (!strcmp(*argv,"--async")) {
             async = 1;
+        } else if (!strcmp(*argv,"--prefix-search")) {
+            linenoiseHistorySetPrefixSearch(1);
         } else if (!strcmp(*argv,"--ansi-prompt")) {
             /* "red" in red, "green" in green, then "> " in default color.
              * Visible width is 10 columns; the raw string contains ANSI
              * CSI escape sequences that must be treated as zero-width. */
             prompt = "\x1b[31mred\x1b[32mgreen\x1b[0m> ";
         } else {
-            fprintf(stderr, "Usage: %s [--multiline] [--keycodes] [--async] [--ansi-prompt]\n", prgname);
+            fprintf(stderr, "Usage: %s [--multiline] [--keycodes] [--async] [--prefix-search] [--ansi-prompt]\n", prgname);
             exit(1);
         }
     }

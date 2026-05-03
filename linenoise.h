@@ -70,6 +70,8 @@ struct linenoiseState {
     size_t oldrows;     /* Rows used by last refrehsed line (multiline mode) */
     int oldrpos;        /* Cursor row from last refresh (for multiline clearing). */
     int history_index;  /* The history index we are currently editing. */
+    int history_prefix_search; /* History navigation is filtering by prefix. */
+    size_t history_prefix_len;  /* Prefix length captured when search started. */
     int fold_count;    /* Number of folded ranges. */
     size_t fold_start[LINENOISE_MAX_FOLDS]; /* Folded range start offsets. */
     size_t fold_end[LINENOISE_MAX_FOLDS];   /* Folded range end offsets. */
@@ -103,6 +105,7 @@ void linenoiseAddCompletion(linenoiseCompletions *, const char *);
 /* History API. */
 int linenoiseHistoryAdd(const char *line);
 int linenoiseHistorySetMaxLen(int len);
+void linenoiseHistorySetPrefixSearch(int enable);
 int linenoiseHistorySave(const char *filename);
 int linenoiseHistoryLoad(const char *filename);
 

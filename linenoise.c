@@ -141,6 +141,7 @@ static int rawmode_output = STDOUT_FILENO; /* fd used for terminal escapes. */
 static int mlmode = 0;  /* Multi line mode. Default is single line. */
 static int atexit_registered = 0; /* Register atexit just 1 time. */
 static int history_max_len = LINENOISE_DEFAULT_HISTORY_MAX_LEN;
+static int history_prefix_search = 0;
 static int history_len = 0;
 static char **history = NULL;
 
@@ -1572,28 +1573,57 @@ void linenoiseEditMoveEnd(struct linenoiseState *l) {
  * entry as specified by 'dir'. */
 #define LINENOISE_HISTORY_NEXT 0
 #define LINENOISE_HISTORY_PREV 1
+
+/* Enable history prefix search. When enabled, pressing up with a non-empty
+ * line starts a search through entries beginning with that line. */
+void linenoiseHistorySetPrefixSearch(int enable) {
+    history_prefix_search = enable;
+}
+
+static int linenoiseHistoryMatches(struct linenoiseState *l, int index) {
+    if (!l->history_prefix_search) return 1;
+    return strncmp(history[history_len-1],
+                   history[history_len - 1 - index],
+                   l->history_prefix_len) == 0;
+}
+
 void linenoiseEditHistoryNext(struct linenoiseState *l, int dir) {
     if (history_len > 1) {
         const char *src;
+        char *copy;
+        int next_index;
         size_t len;
         struct linenoiseFold f;
 
         /* Update the current history entry before to
          * overwrite it with the next one. */
+        copy = strdup(l->buf);
+        if (copy == NULL) return;
         free(history[history_len - 1 - l->history_index]);
-        history[history_len - 1 - l->history_index] = strdup(l->buf);
-        /* Show the new entry */
-        l->history_index += (dir == LINENOISE_HISTORY_PREV) ? 1 : -1;
-        if (l->history_index < 0) {
-            l->history_index = 0;
-            return;
-        } else if (l->history_index >= history_len) {
-            l->history_index = history_len-1;
-            return;
+        history[history_len - 1 - l->history_index] = copy;
+
+        if (history_prefix_search &&
+            l->history_index == 0 &&
+            dir == LINENOISE_HISTORY_PREV &&
+            l->len > 0)
+        {
+            l->history_prefix_search = 1;
+            l->history_prefix_len = l->len;
+        } else if (l->history_index == 0) {
+            l->history_prefix_search = 0;
+            l->history_prefix_len = 0;
+        }
+
+        next_index = l->history_index;
+        while(1) {
+            next_index += (dir == LINENOISE_HISTORY_PREV) ? 1 : -1;
+            if (next_index < 0 || next_index >= history_len) return;
+            if (linenoiseHistoryMatches(l,next_index)) break;
         }
 
         /* Copy the selected history entry into the edit buffer. With the
          * fixed-buffer API, truncate the entry if it does not fit. */
+        l->history_index = next_index;
         src = history[history_len - 1 - l->history_index];
         len = strlen(src);
         if (linenoiseEditGrow(l,len) == -1 && len > l->buflen)
@@ -1705,6 +1735,8 @@ int linenoiseEditStart(struct linenoiseState *l, int stdin_fd, int stdout_fd, ch
     l->oldrows = 0;
     l->oldrpos = 1;  /* Cursor starts on row 1. */
     l->history_index = 0;
+    l->history_prefix_search = 0;
+    l->history_prefix_len = 0;
 
     /* Buffer starts empty. */
     l->buf[0] = '\0';
